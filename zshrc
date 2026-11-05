@@ -74,21 +74,6 @@ else
   [[ -f "$ZSH_COMPDUMP" ]] && zcompile "$ZSH_COMPDUMP"
 fi
 
-
-### TODO - eventually probably can/should remove
-### Work around unreliable iTerm2 directory tracking by reporting $PWD before
-### each prompt, so new tabs inherit the current directory—even after a restart.
-if [[ "$TERM_PROGRAM" == "iTerm.app" ]]; then
-  autoload -Uz add-zsh-hook
-
-  report_directory_to_iterm() {
-    # Tell iTerm2 the current directory before each prompt.
-    printf '\033]1337;CurrentDir=%s\007' "$PWD"
-  }
-
-  add-zsh-hook precmd report_directory_to_iterm
-fi
-
 ####################################
 # 7) KEYBINDINGS + SHELL OPTIONS (interactive niceties)
 ####################################
