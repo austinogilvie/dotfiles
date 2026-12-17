@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+
+if [[ $# != 1 || ! -d $1 ]]; then
+    printf 'Usage: %s DIRECTORY\n' "${0##*/}" >&2
+    exit 2
+fi
+CDPATH= cd -- "$1"
+shopt -s nullglob nocaseglob dotglob
+
+ready=false
+for photo in ./*.jpg ./*.jpeg ./*.raf; do
+    [[ -f $photo && ! -L $photo ]] || continue
+    if [[ $ready == false ]]; then
+        mkdir -p JPG RAW
+        ready=true
+    fi
+
+    case "$photo" in
+        *.[rR][aA][fF]) folder=RAW ;;
+        *)              folder=JPG ;;
+    esac
+    target="$folder/${photo##*/}"
+    if [[ -e $target || -L $target ]]; then
+        printf 'Skipped %s (destination exists)\n' "$photo" >&2
+        continue
+    fi
+    mv -n "$photo" "$folder/"
+done
+exit 0
